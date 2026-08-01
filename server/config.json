@@ -1,0 +1,18 @@
+{
+  "sessionSecret": "anarchium-secret-key-change-me",
+  "users": [
+    {
+      "username": "turp",
+      "passwordHash": "$2b$10$IWRj9DkdoKAuBBDWa.k7te0DswYksH1FP7gK5oIGeZWoqOl5YJ8IC"
+    }
+  ],
+  "vps": {
+    "host": "",
+    "port": 22,
+    "username": "",
+    "password": "",
+    "serverPath": "/home/minecraft/server",
+    "startCommand": "java -Xmx4G -jar paper.jar nogui",
+    "rconPassword": ""
+  }
+}

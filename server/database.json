@@ -1,0 +1,102 @@
+{
+  "users": [
+    {
+      "id": "ef281b1c-9436-48eb-913b-4c091c4c437c",
+      "username": "turp",
+      "passwordHash": "$2b$10$7mQPOxz3768qi6T48AuqZOE7oJh/WG3N9N1BERAou9ztbBQZGw6ym",
+      "role": "admin",
+      "theme": {
+        "preset": "anarchium",
+        "accent": "#00ff88"
+      },
+      "streamerMode": false,
+      "servers": [
+        "ea813cc6-3616-4a9f-8660-d5135d68d352"
+      ],
+      "createdAt": "2026-08-01T10:58:19.815Z"
+    },
+    {
+      "id": "92833c88-f9f1-4c78-852d-d7f14b216229",
+      "username": "hello",
+      "passwordHash": "$2b$10$dxvQ6W7DVApK.3O3a94YlOaRbx1xeARvhiUCl5dG2RNP8On08b1YC",
+      "role": "user",
+      "theme": {
+        "preset": "anarchium",
+        "accent": "#00ff88"
+      },
+      "streamerMode": false,
+      "servers": [
+        "09e875a9-eecf-4332-905e-3c116f209864"
+      ],
+      "createdAt": "2026-08-01T10:59:42.597Z"
+    },
+    {
+      "id": "f4b054b8-afe5-4368-8b8f-887b7f406b0b",
+      "username": "test",
+      "passwordHash": "$2b$10$.0SYEK/gwU1mwspLIjI3A.q6HYAB4goxUGfMYgBkQkazOqSeaOiQ6",
+      "role": "user",
+      "theme": {
+        "preset": "anarchium",
+        "accent": "#00ff88"
+      },
+      "streamerMode": false,
+      "servers": [
+        "22b6670b-210d-4d03-8808-56dbca8609ca"
+      ],
+      "createdAt": "2026-08-01T11:35:18.118Z"
+    }
+  ],
+  "servers": [
+    {
+      "id": "ea813cc6-3616-4a9f-8660-d5135d68d352",
+      "ownerId": "ef281b1c-9436-48eb-913b-4c091c4c437c",
+      "name": "turp's Server",
+      "vps": {
+        "host": "",
+        "port": 22,
+        "username": "",
+        "password": "",
+        "serverPath": "/home/minecraft/server",
+        "startCommand": "java -Xmx4G -jar server.jar nogui",
+        "rconPassword": "",
+        "rconPort": 25575
+      },
+      "subusers": [],
+      "createdAt": "2026-08-01T10:58:19.816Z"
+    },
+    {
+      "id": "09e875a9-eecf-4332-905e-3c116f209864",
+      "ownerId": "92833c88-f9f1-4c78-852d-d7f14b216229",
+      "name": "hello's Server",
+      "vps": {
+        "host": "",
+        "port": 22,
+        "username": "",
+        "password": "",
+        "serverPath": "/home/minecraft/server",
+        "startCommand": "java -Xmx4G -jar server.jar nogui",
+        "rconPassword": "",
+        "rconPort": 25575
+      },
+      "subusers": [],
+      "createdAt": "2026-08-01T10:59:42.598Z"
+    },
+    {
+      "id": "22b6670b-210d-4d03-8808-56dbca8609ca",
+      "ownerId": "f4b054b8-afe5-4368-8b8f-887b7f406b0b",
+      "name": "test's Server",
+      "vps": {
+        "host": "",
+        "port": 22,
+        "username": "",
+        "password": "",
+        "serverPath": "/home/minecraft/server",
+        "startCommand": "java -Xmx4G -jar server.jar nogui",
+        "rconPassword": "",
+        "rconPort": 25575
+      },
+      "subusers": [],
+      "createdAt": "2026-08-01T11:35:18.119Z"
+    }
+  ]
+}

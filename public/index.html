@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anarchium Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      .hidden { display: none !important; }
+      .streamer-hidden { filter: blur(5px); opacity: 0.5; user-select: none; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <!-- AUTH VIEW (Login/Register) -->
+    <div id="auth-view" class="login-body view active">
+        <div class="login-container glass-panel">
+            <h1 class="logo">⚓ Anarchium</h1>
+            <p class="subtitle" id="auth-subtitle">Platform Authentication</p>
+            
+            <div id="login-form-container">
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="text" id="l-username" required autocomplete="off">
+                        <label>Username</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="l-password" required autocomplete="off">
+                        <label>Password</label>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                    <p style="margin-top: 1rem;"><a href="#" id="show-register" style="color: var(--primary-color);">Create an account</a></p>
+                </form>
+            </div>
+
+            <div id="register-form-container" class="hidden">
+                <form id="registerForm">
+                    <div class="input-group">
+                        <input type="text" id="r-username" required autocomplete="off" minlength="3">
+                        <label>Username</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" id="r-password" required autocomplete="off" minlength="6">
+                        <label>Password</label>
+                    </div>
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                    <p style="margin-top: 1rem;"><a href="#" id="show-login" style="color: var(--primary-color);">Back to Login</a></p>
+                </form>
+            </div>
+
+            <div id="auth-error" class="error-msg">Error.</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW (SPA) -->
+    <div id="app-view" class="app-container" style="display: none;">
+        
+        <aside class="sidebar">
+            <h2 class="logo-small">⚓ <span>Anarchium</span></h2>
+            
+            <div style="margin-bottom: 2rem;">
+                <label style="color: var(--text-muted); font-size: 0.8rem;">Current Server</label>
+                <select id="server-selector" style="width: 100%; padding: 0.5rem; background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--panel-border); border-radius: 8px; margin-top: 0.5rem;"></select>
+            </div>
+
+            <nav id="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-target="dashboard-view">📊 Dashboard</a>
+                <a href="#cockpit" class="nav-item" data-target="cockpit-view">🚀 Cockpit (Console)</a>
+                <a href="#installer" class="nav-item" data-target="installer-view">⚡ Installer</a>
+                <a href="#files" class="nav-item" data-target="files-view">📁 File Manager</a>
+                <a href="#subusers" class="nav-item" data-target="subusers-view">👥 Subusers</a>
+                <a href="#themes" class="nav-item" data-target="themes-view" id="nav-themes">🎨 Themes</a>
+                <a href="#security" class="nav-item" data-target="security-view">🛡️ Security</a>
+                <a href="#settings" class="nav-item" data-target="settings-view">⚙️ Settings</a>
+            </nav>
+            <button class="logout-btn" id="logoutBtn" style="margin-top: auto;">🚪 Logout</button>
+        </aside>
+        
+        <main class="main-content">
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div class="page-title" id="page-title">Dashboard</div>
+                <div class="topbar-right">
+                    
+                    <!-- Streamer Mode Toggle -->
+                    <label style="display:flex; align-items:center; gap: 0.5rem; cursor: pointer; color: var(--text-muted);">
+                        <input type="checkbox" id="streamer-mode-toggle"> 👁️ Streamer Mode
+                    </label>
+
+                    <!-- Theme Color Picker removed (moved to Themes Tab) -->
+                    
+                    <div class="status-badge online" id="global-status">
+                        <span class="pulse"></span> <span id="status-text">Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEW CONTAINER -->
+            <div class="view-container">
+                
+                <!-- DASHBOARD VIEW -->
+                <div id="dashboard-view" class="view active">
+                    <section class="quick-actions">
+                        <button class="action-btn start" onclick="sendAction('start')">▶ Start Server</button>
+                        <button class="action-btn stop" onclick="sendAction('stop')">⏹ Stop</button>
+                        <button class="action-btn restart" onclick="sendAction('restart')">🔄 Restart</button>
+                    </section>
+                    
+                    <section class="stats-grid">
+                        <div class="stat-card glass-panel">
+                            <h3>Players Online</h3>
+                            <p id="player-count">0</p>
+                            <div id="player-list" style="margin-top: 1rem; font-size: 0.9rem; color: var(--primary-color);"></div>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <h3>CPU Temp</h3>
+                            <p id="cpu-temp">--°C</p>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <h3>CPU Usage</h3>
+                            <p id="cpu-usage">--%</p>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <h3>RAM Usage</h3>
+                            <p id="ram-usage">--%</p>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <h3>Uptime</h3>
+                            <p id="uptime">--</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- HYBRID COCKPIT (Console + Commands) -->
+                <div id="cockpit-view" class="view">
+                    <div class="glass-panel" style="padding: 1rem; margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display: flex; gap: 1rem; flex-direction: row;">
+                            <button class="action-btn start" onclick="sendAction('start')">▶ Start</button>
+                            <button class="action-btn stop" onclick="sendAction('stop')">⏹ Stop</button>
+                            <button class="action-btn restart" onclick="sendAction('restart')">🔄 Restart</button>
+                        </div>
+                        <div style="color: var(--danger); font-size: 0.9rem; font-weight: bold;">
+                            [!] Note: Do not use a forward slash (/) when sending commands via the console.
+                        </div>
+                    </div>
+
+                    <div class="console-wrapper" id="terminal-output" style="height: 45vh; margin-bottom: 1rem;">
+                        <!-- Terminal stream goes here -->
+                    </div>
+
+                    <div class="glass-panel" style="padding: 1rem;">
+                        <form id="rconForm" style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <input type="text" id="cmd-input" placeholder="Enter minecraft command (e.g. say Hello)" style="flex:1; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); color: white; border-radius: 8px;">
+                            <button type="submit" class="action-btn start" style="padding: 0.8rem 2rem;">Send</button>
+                        </form>
+                        
+                        <!-- Dynamic Custom Commands Container -->
+                        <div id="custom-commands-container" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                            <!-- Default quick buttons -->
+                            <button class="action-btn" onclick="sendCommand('weather clear')" style="background: rgba(255,255,255,0.1); padding: 0.5rem 1rem;">🌞 Clear Weather</button>
+                            <button class="action-btn" onclick="sendCommand('time set day')" style="background: rgba(255,255,255,0.1); padding: 0.5rem 1rem;">🌅 Set Day</button>
+                            <button class="action-btn restart" onclick="sendCommand('save-all')" style="padding: 0.5rem 1rem;">💾 Save All</button>
+                        </div>
+
+                        <!-- Add new custom command form -->
+                        <form id="addCustomCommandForm" style="display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; border-top: 1px solid var(--panel-border); padding-top: 1rem;">
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">Add Quick Command:</span>
+                            <input type="text" id="cc-label" placeholder="Button Name (e.g. Give Diamond)" required style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); color: white; border-radius: 4px;">
+                            <input type="text" id="cc-cmd" placeholder="Command (e.g. give @a diamond)" required style="padding: 0.5rem; background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); color: white; border-radius: 4px;">
+                            <button type="submit" class="btn-primary" style="padding: 0.5rem 1rem;">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- INSTALLER VIEW -->
+                <div id="installer-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">🚀 Server Auto-Installer</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">This will automatically connect to your VPS, install Java 21, download the requested server JAR, and accept the EULA.</p>
+                        
+                        <form id="installerForm">
+                            <div class="input-group">
+                                <label>Server Type</label>
+                                <select id="install-type" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); color: white; border-radius: 8px;">
+                                    <option value="paper">PaperMC</option>
+                                    <option value="purpur">Purpur</option>
+                                    <option value="vanilla">Vanilla</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Version</label>
+                                <select id="install-version" style="width: 100%; padding: 0.8rem; background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); color: white; border-radius: 8px;">
+                                    <option value="1.21.1">1.21.1</option>
+                                    <option value="1.20.4">1.20.4</option>
+                                    <option value="1.19.4">1.19.4</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary" id="installBtn">Begin Installation</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SETTINGS VIEW -->
+                <div id="settings-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">VPS Connection Settings</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">
+                            These settings tell the platform how to connect to your physical VPS machine over SSH to start the server, access files, and stream the live console. <strong>Ensure this information is correct or the panel will not be able to link to your server!</strong>
+                        </p>
+                        <form id="settingsForm">
+                            <div class="input-group">
+                                <label>Host IP <button type="button" class="toggle-visibility" data-target="vps-host">👁️</button></label>
+                                <input type="text" id="vps-host" class="streamer-sensitive" placeholder="127.0.0.1">
+                            </div>
+                            <div class="input-group">
+                                <label>SSH Username</label>
+                                <input type="text" id="vps-user" placeholder="root">
+                            </div>
+                            <div class="input-group">
+                                <label>SSH Password <button type="button" class="toggle-visibility" data-target="vps-pass">👁️</button></label>
+                                <input type="password" id="vps-pass" class="streamer-sensitive" placeholder="Leave blank to keep unchanged">
+                            </div>
+                            <div class="input-group">
+                                <label>Minecraft Server Path</label>
+                                <input type="text" id="vps-path" placeholder="/home/minecraft/server">
+                            </div>
+                            <div class="input-group">
+                                <label>Start Command</label>
+                                <input type="text" id="vps-cmd" placeholder="java -Xmx4G -jar paper.jar nogui">
+                            </div>
+                            <div class="input-group">
+                                <label>RCON Password <button type="button" class="toggle-visibility" data-target="vps-rcon">👁️</button></label>
+                                <input type="password" id="vps-rcon" class="streamer-sensitive" placeholder="RCON Password">
+                            </div>
+                            <button type="submit" class="btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- SUBUSERS VIEW -->
+                <div id="subusers-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">👥 Subusers (RBAC)</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Invite other registered platform users to manage this server.</p>
+                        
+                        <form id="subuserForm" style="margin-bottom: 2rem;">
+                            <div class="input-group">
+                                <label>Username to Invite</label>
+                                <input type="text" id="su-username" required>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                                <label><input type="checkbox" id="su-console"> View Console</label>
+                                <label><input type="checkbox" id="su-start_stop"> Start/Stop Server</label>
+                                <label><input type="checkbox" id="su-files"> File Manager</label>
+                                <label><input type="checkbox" id="su-settings"> Settings Access</label>
+                            </div>
+                            <button type="submit" class="btn-primary" style="width: auto;">Add Subuser</button>
+                        </form>
+                        
+                        <!-- Current Subusers List -->
+                        <h4 style="margin-bottom: 1rem; border-top: 1px solid var(--panel-border); padding-top: 2rem;">Current Subusers</h4>
+                        <div id="subusers-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <!-- populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THEMES VIEW -->
+                <div id="themes-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">🎨 UI Themes & Customization</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Select a color palette and background style to personalize your platform experience.</p>
+                        
+                        <h4 style="margin-bottom: 1rem;">Color Accents</h4>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 2rem; align-items: center;">
+                            <div class="theme-picker" style="display: flex; gap: 1rem;">
+                                <span class="theme-btn t-purple" data-hue="260" style="width: 40px; height: 40px;"></span>
+                                <span class="theme-btn t-blue" data-hue="210" style="width: 40px; height: 40px;"></span>
+                                <span class="theme-btn t-green" data-hue="150" style="width: 40px; height: 40px;"></span>
+                                <span class="theme-btn t-red" data-hue="0" style="width: 40px; height: 40px;"></span>
+                                <span class="theme-btn t-yellow" data-hue="45" style="width: 40px; height: 40px; background: hsl(45, 100%, 60%); border-radius: 50%; border: 2px solid var(--panel-border); cursor: pointer;"></span>
+                                <span class="theme-btn t-pink" data-hue="320" style="width: 40px; height: 40px; background: hsl(320, 100%, 60%); border-radius: 50%; border: 2px solid var(--panel-border); cursor: pointer;"></span>
+                            </div>
+                            <div style="margin-left: 2rem; border-left: 1px solid var(--panel-border); padding-left: 2rem;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Custom Color (Unlimited)</label>
+                                <input type="color" id="custom-color-picker" value="#00ff88" style="width: 50px; height: 50px; border: none; border-radius: 8px; cursor: pointer; background: transparent;">
+                            </div>
+                        </div>
+
+                        <h4 style="margin-bottom: 1rem;">Background Style</h4>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="action-btn" onclick="setBg('default')" style="background: rgba(255,255,255,0.1);">Default Nebula</button>
+                            <button class="action-btn" onclick="setBg('mesh')" style="background: rgba(255,255,255,0.1);">Cyber Mesh</button>
+                            <button class="action-btn" onclick="setBg('grid')" style="background: rgba(255,255,255,0.1);">Hacker Grid</button>
+                            <button class="action-btn" onclick="setBg('dots')" style="background: rgba(255,255,255,0.1);">Dot Matrix</button>
+                            <button class="action-btn" onclick="setBg('lines')" style="background: rgba(255,255,255,0.1);">Neon Lines</button>
+                            <button class="action-btn" onclick="setBg('matrix')" style="background: rgba(255,255,255,0.1);">Digital Rain</button>
+                            <button class="action-btn" onclick="setBg('topo')" style="background: rgba(255,255,255,0.1);">Topography</button>
+                        </div>
+                        
+                        <div style="margin-top: 3rem; border-top: 1px solid var(--panel-border); padding-top: 2rem;">
+                            <button class="btn-primary" onclick="saveThemePermanently()" style="width: auto;">💾 Save Theme Permanently</button>
+                            <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">This will save your custom colors and background choices globally to your profile.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECURITY VIEW -->
+                <div id="security-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--danger);">Emergency Lockdown</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;">Instantly drop all inbound traffic to your Minecraft port except TCPShield proxy ranges. Prevents immediate DDoS.</p>
+                        <button class="action-btn stop">Activate Lockdown</button>
+                    </div>
+                    
+                    <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Two-Factor Authentication (2FA)</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;">Secure your platform account with an Authenticator app. Scan the QR code below and enter the 6-digit pin.</p>
+                        <div id="2fa-setup" style="display: flex; gap: 2rem; align-items: center; margin-bottom: 1rem; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px;">
+                            <div style="width: 120px; height: 120px; background: white; padding: 10px; border-radius: 8px; display: flex; justify-content: center; align-items: center;">
+                                <!-- Mock QR Code -->
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=otpauth://totp/AnarchiumPanel:Admin?secret=JBSWY3DPEHPK3PXP&issuer=AnarchiumPanel" alt="2FA QR" style="width: 100%; height: 100%;">
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Enter 6-digit code:</label>
+                                <input type="text" placeholder="e.g. 123456" style="padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid var(--panel-border); color: white; border-radius: 8px; margin-bottom: 1rem; width: 200px;">
+                                <br>
+                                <button class="btn-primary" style="width: 200px;" onclick="enable2FA()">Verify & Enable 2FA</button>
+                            </div>
+                        </div>
+                        <div id="2fa-enabled" style="display: none; color: var(--green); font-weight: bold; background: rgba(0,255,0,0.1); padding: 1rem; border-radius: 8px; align-items: center; gap: 1rem;">
+                            ✅ 2FA is currently Enabled. Any new or unknown devices will be prompted for this code upon login.
+                        </div>
+                    </div>
+
+                    <div class="glass-panel" style="padding: 2rem; margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1rem;">Login History</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 1rem;">Recent authentications to your account.</p>
+                        <ul style="color: var(--text-muted); list-style: none;">
+                            <li>[🟢] Today 12:00 PM - London, UK (Current Session)</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- FILE MANAGER VIEW (Placeholder) -->
+                <div id="files-view" class="view">
+                    <div class="glass-panel" style="padding: 2rem;">
+                        <h3>File Manager</h3>
+                        <p style="color: var(--text-muted);">Fetching files...</p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
